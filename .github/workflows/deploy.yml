@@ -26,7 +26,7 @@ jobs:
 
       - name: Build web
         # Make sure your GitHub repo is named 'flutter_practice'
-        run: flutter build web --release --base-href "/flutter_practice/"
+        run: flutter build web --release --base-href "/wiki-app/"
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
