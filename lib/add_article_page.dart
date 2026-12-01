@@ -40,7 +40,6 @@ class _AddArticlePageState extends State<AddArticlePage> {
     super.dispose();
   }
 
-  // Select and resize image
   Future<void> selectImage() async {
     try {
       final image = await ImagePicker().pickImage(
@@ -64,7 +63,6 @@ class _AddArticlePageState extends State<AddArticlePage> {
     }
   }
 
-  // Save or update article
   Future<void> saveArticle() async {
     String title = titleController.text.trim();
     String description = descriptionController.text.trim();
@@ -82,14 +80,10 @@ class _AddArticlePageState extends State<AddArticlePage> {
 
     try {
       String savedImage = imageBase64;
-
-      // Convert selected image into Base64
       if (selectedImage != null) {
         final imageBytes = await selectedImage!.readAsBytes();
 
         savedImage = base64Encode(imageBytes);
-
-        // Keep document safely below Firestore's 1 MiB limit
         if (savedImage.length > 700 * 1024) {
           throw Exception('Image is too large. Please select a smaller image.');
         }
@@ -103,13 +97,11 @@ class _AddArticlePageState extends State<AddArticlePage> {
       };
 
       if (isEditing) {
-        // Update existing article
         await FirebaseFirestore.instance
             .collection('articles')
             .doc(widget.article!['id'])
             .update(articleData);
       } else {
-        // Create new article
         articleData['createdAt'] = FieldValue.serverTimestamp();
 
         await FirebaseFirestore.instance
@@ -172,8 +164,6 @@ class _AddArticlePageState extends State<AddArticlePage> {
           ),
 
           const SizedBox(height: 16),
-
-          // New image preview
           if (selectedImage != null)
             FutureBuilder(
               future: selectedImage!.readAsBytes(),
@@ -192,14 +182,13 @@ class _AddArticlePageState extends State<AddArticlePage> {
                 );
               },
             )
-          // Existing Base64 image preview
+
           else if (imageBase64.isNotEmpty)
             Image.memory(
               base64Decode(imageBase64),
               height: 200,
               fit: BoxFit.cover,
             )
-          // Older article image URL support
           else if ((widget.article?['imageUrl'] ?? '').isNotEmpty)
             Image.network(
               widget.article!['imageUrl'],
